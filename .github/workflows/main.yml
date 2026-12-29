@@ -14,6 +14,7 @@ jobs:
         distribution: 'temurin'
     - name: Force All to JVM 17
       run: |
+        mkdir -p ~/.gradle
         cat > ~/.gradle/init.gradle <<'EOF'
         allprojects {
           tasks.withType(JavaCompile) {
