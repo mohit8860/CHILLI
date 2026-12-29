@@ -14,25 +14,24 @@ jobs:
         distribution: 'temurin'
     - name: Force All to JVM 17
       run: |
-        mkdir -p ~/.gradle
-        cat > ~/.gradle/init.gradle.kts <<'EOF'
+        cat > ~/.gradle/init.gradle <<'EOF'
         allprojects {
-          tasks.withType<JavaCompile>().configureEach {
-            sourceCompatibility = "17"
-            targetCompatibility = "17"
+          tasks.withType(JavaCompile) {
+            sourceCompatibility = '17'
+            targetCompatibility = '17'
           }
-          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile) {
+            kotlinOptions.jvmTarget = '17'
           }
         }
         EOF
-        cat ~/.gradle/init.gradle.kts
+        cat ~/.gradle/init.gradle
     - name: Build APK
       run: |
         APP_DIR=$(dirname $(find . -name gradlew | head -n 1))
         cd $APP_DIR
         chmod +x gradlew
-        ./gradlew assembleDebug --init-script ~/.gradle/init.gradle.kts
+        ./gradlew assembleDebug --init-script ~/.gradle/init.gradle
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
