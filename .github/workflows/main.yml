@@ -6,16 +6,22 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - name: Unzip BOSS
-      run: unzip BOSS.zip -d . && ls -R && find . -name gradlew
+      run: unzip BOSS.zip -d . && ls -R
     - name: Set up JDK 17
       uses: actions/setup-java@v4
       with:
         java-version: '17'
         distribution: 'temurin'
+    - name: Fix JVM Target to 17
+      run: |
+        APP_DIR=$(dirname $(find . -name gradlew | head -n 1))
+        echo "Fixing in $APP_DIR"
+        find $APP_DIR -name "*.kts" -o -name "*.gradle" | xargs grep -l "1_8\|1.8" || true
+        sed -i 's/VERSION_1_8/VERSION_17/g; s/"1.8"/"17"/g; s/jdkVersion = 8/jdkVersion = 17/g; s/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' $APP_DIR/app/build.gradle* $APP_DIR/build.gradle* || true
+        cat $APP_DIR/app/build.gradle* || true
     - name: Build APK
       run: |
         APP_DIR=$(dirname $(find . -name gradlew | head -n 1))
-        echo "Found app in $APP_DIR"
         cd $APP_DIR
         chmod +x gradlew
         ./gradlew assembleDebug
